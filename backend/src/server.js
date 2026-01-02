@@ -7,13 +7,14 @@ import { functions, inngest } from "./lib/inngest.js";
 import { clerkMiddleware } from "@clerk/express";
 import chatRoutes from "./routes/chatRoutes.js";
 import sessionRoutes from "./routes/sessionRoutes.js";
+import pistonRoute from "./routes/pistonRoute.js";
 
 const app = express();
 
 // Middleware
 app.use(
   cors({
-    origin: env.clientUrl, //frontend client url
+    origin: env.clientUrl, // Make sure this matches your frontend URL exactly (e.g. "http://localhost:5173")
     credentials: true,
   })
 );
@@ -23,8 +24,11 @@ app.use(clerkMiddleware());
 app.get("/", (req, res) => {
   res.send("Api is working");
 });
-app.use("api/chat", chatRoutes);
+
+// Routes
+app.use("/api/chat", chatRoutes); // <--- FIXED: Added missing slash
 app.use("/api/session", sessionRoutes);
+app.use("/api/execute", pistonRoute); // This maps to http://localhost:5000/api/execute
 
 // Inngest Route
 app.use("/api/inngest", serve({ client: inngest, functions }));
@@ -35,7 +39,7 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: "Internal Server Error" });
 });
 
-// start server
+// Start Server
 const startServer = async () => {
   try {
     await connectDB();
