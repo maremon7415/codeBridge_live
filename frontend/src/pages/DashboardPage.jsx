@@ -1,11 +1,7 @@
-import Navbar from "../components/Navbar";
+import React from "react";
 
-const Dashboard = () => {
-  return (
-    <div>
-      <Navbar />
-    </div>
-  );
+const DashboardPage = () => {
+  return <div>DashboardPage</div>;
 };
 
-export default Dashboard;
+export default DashboardPage;
