@@ -1,6 +1,4 @@
-// Piston API is a service for code execution
-
-const PISTON_API = "https://emkc.org/api/v2/piston";
+import axiosInstance from "./axios";
 
 const LANGUAGE_VERSIONS = {
   javascript: { language: "javascript", version: "18.15.0" },
@@ -9,6 +7,7 @@ const LANGUAGE_VERSIONS = {
 };
 
 /**
+ * Execute code via backend `/api/execute` route so we can enforce rate limits and input validation server-side.
  * @param {string} language - programming language
  * @param {string} code - source code to executed
  * @returns {Promise<{success:boolean, output?:string, error?: string}>}
@@ -24,34 +23,23 @@ export async function executeCode(language, code) {
       };
     }
 
-    const response = await fetch(`${PISTON_API}/execute`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        language: languageConfig.language,
-        version: languageConfig.version,
-        files: [
-          {
-            name: `main.${getFileExtension(language)}`,
-            content: code,
-          },
-        ],
-      }),
-    });
+    const payload = {
+      language: languageConfig.language,
+      version: languageConfig.version,
+      files: [
+        {
+          name: `main.${getFileExtension(language)}`,
+          content: code,
+        },
+      ],
+    };
 
-    if (!response.ok) {
-      return {
-        success: false,
-        error: `HTTP error! status: ${response.status}`,
-      };
-    }
+    const response = await axiosInstance.post("/api/execute", payload);
+    const data = response.data;
 
-    const data = await response.json();
-    const run = data.run || {};
+    // If backend forwarded the piston response, data may contain 'run' or 'output'
+    const run = data.run || data;
 
-    // Derive stdout/output in a robust way (stdout preferred, output can be array)
     let output = "";
     if (typeof run.stdout === "string" && run.stdout.length > 0) {
       output = run.stdout;
@@ -61,13 +49,10 @@ export async function executeCode(language, code) {
       output = run.output;
     } else if (run.result) {
       output = String(run.result);
-    } else {
-      output = "";
     }
 
     const stderr = run.stderr ?? "";
 
-    // Determine success: prefer explicit run.code/exitCode === 0, otherwise no stderr
     const exitCode =
       run.code ??
       run.exitCode ??
@@ -95,7 +80,7 @@ export async function executeCode(language, code) {
   } catch (error) {
     return {
       success: false,
-      error: `Failed to execute code: ${error?.message ?? String(error)}`,
+      error: error?.message ?? String(error),
     };
   }
 }

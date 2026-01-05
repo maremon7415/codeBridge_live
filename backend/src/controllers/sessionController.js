@@ -1,17 +1,17 @@
 import { chatClient, streamClient } from "../lib/stream.js";
 import Session from "../models/Session.js";
 
+import { validationResult } from "express-validator";
+
 export async function createSession(req, res) {
   try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty())
+      return res.status(400).json({ errors: errors.array() });
+
     const { problem, difficulty } = req.body;
     const userId = req.user._id;
     const clerkId = req.user.clerkId;
-
-    if (!problem || !difficulty) {
-      return res
-        .status(400)
-        .json({ message: "Problem and difficulty are required" });
-    }
 
     // generate a unique call id for stream video
     const callId = `session_${Date.now()}_${Math.random()
@@ -86,6 +86,10 @@ export async function getMyRecentSessions(req, res) {
 
 export async function getSessionById(req, res) {
   try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty())
+      return res.status(400).json({ errors: errors.array() });
+
     const { id } = req.params;
 
     const session = await Session.findById(id)
@@ -103,6 +107,10 @@ export async function getSessionById(req, res) {
 
 export async function joinSession(req, res) {
   try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty())
+      return res.status(400).json({ errors: errors.array() });
+
     const { id } = req.params;
     const userId = req.user._id;
     const clerkId = req.user.clerkId;
@@ -142,6 +150,10 @@ export async function joinSession(req, res) {
 
 export async function endSession(req, res) {
   try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty())
+      return res.status(400).json({ errors: errors.array() });
+
     const { id } = req.params;
     const userId = req.user._id;
 

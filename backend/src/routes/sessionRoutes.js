@@ -1,4 +1,5 @@
 import express from "express";
+import { body, param } from "express-validator";
 import { protectRoute } from "../middleware/protectRoute.js";
 import {
   createSession,
@@ -11,12 +12,20 @@ import {
 
 const router = express.Router();
 
-router.post("/", protectRoute, createSession);
+router.post(
+  "/",
+  protectRoute,
+  [
+    body("problem").isString().notEmpty(),
+    body("difficulty").isString().isIn(["easy", "medium", "hard"]),
+  ],
+  createSession
+);
 router.get("/active", protectRoute, getActiveSessions);
 router.get("/my-recent", protectRoute, getMyRecentSessions);
 
-router.get("/:id", protectRoute, getSessionById);
-router.post("/:id/join", protectRoute, joinSession);
-router.get("/:id/end", protectRoute, endSession);
+router.get("/:id", protectRoute, [param("id").isMongoId()], getSessionById);
+router.post("/:id/join", protectRoute, [param("id").isMongoId()], joinSession);
+router.get("/:id/end", protectRoute, [param("id").isMongoId()], endSession);
 
 export default router;

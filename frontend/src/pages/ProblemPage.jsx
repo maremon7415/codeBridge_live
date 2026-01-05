@@ -1,10 +1,12 @@
-import { useEffect, useState } from "react";
+import React, { useEffect, useState, Suspense } from "react";
 import { useNavigate, useParams } from "react-router";
 import { PROBLEMS } from "../data/problems";
 import Navbar from "../components/Navbar";
 
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
-import CodeEditorPanel from "../components/CodeEditorPanel";
+const CodeEditorPanel = React.lazy(() =>
+  import("../components/CodeEditorPanel")
+);
 import { executeCode } from "../lib/piston";
 import ProblemDesc from "../components/ProblemDesc";
 
@@ -184,14 +186,18 @@ function ProblemPage() {
               {/* TOP: Code Editor */}
               <Panel defaultSize={70} minSize={20}>
                 <div className="h-full w-full overflow-hidden">
-                  <CodeEditorPanel
-                    selectedLanguage={selectedLanguage}
-                    code={code}
-                    isRunning={isRunning}
-                    onLanguageChange={handleLanguageChange}
-                    onCodeChange={setCode}
-                    onRunCode={handleRunCode}
-                  />
+                  <Suspense
+                    fallback={<div className="p-6">Loading editor...</div>}
+                  >
+                    <CodeEditorPanel
+                      selectedLanguage={selectedLanguage}
+                      code={code}
+                      isRunning={isRunning}
+                      onLanguageChange={handleLanguageChange}
+                      onCodeChange={setCode}
+                      onRunCode={handleRunCode}
+                    />
+                  </Suspense>
                 </div>
               </Panel>
 

@@ -5,7 +5,8 @@
   "main": "src/server.js",
   "scripts": {
     "dev": "nodemon src/server.js",
-    "start": "node src/server.js"
+    "start": "node src/server.js",
+    "start:prod": "NODE_ENV=production node src/server.js"
   },
   "type": "module",
   "keywords": [],
@@ -17,9 +18,16 @@
     "cors": "^2.8.5",
     "dotenv": "^17.2.3",
     "express": "^5.1.0",
+    "express-rate-limit": "^6.8.0",
+    "express-mongo-sanitize": "^2.2.0",
+    "express-validator": "^7.0.1",
+    "helmet": "^6.0.0",
+    "hpp": "^0.2.3",
     "inngest": "^3.44.3",
     "mongoose": "^8.19.1",
+    "morgan": "^1.10.0",
     "nodemon": "^3.1.11",
-    "stream-chat": "^9.24.0"
+    "stream-chat": "^9.24.0",
+    "xss-clean": "^0.1.1"
   }
 }
